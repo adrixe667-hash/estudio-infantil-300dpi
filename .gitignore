@@ -1,0 +1,34 @@
+# Entorno virtual y cachés de Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Exportaciones locales (fotos personales NUNCA deben subirse al repo)
+exports/*
+!exports/.gitkeep
+
+# Modelos locales descargados manualmente (si aplica)
+models/*
+!models/.gitkeep
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+
+# Sistema operativo e IDEs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log

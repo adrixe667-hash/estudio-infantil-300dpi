@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estudio Infantil 300 DPI — Foto 2.5 × 3.0 cm y Planilla 4×6"</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='2' width='24' height='28' rx='3' fill='%23181a1d' stroke='%23f2f4f6' stroke-width='2.5'/%3E%3Crect x='9' y='7' width='14' height='18' rx='1.5' fill='none' stroke='%23e03e2d' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1>Estudio Infantil</h1>
+          <span class="brand-spec">2.5 × 3.0 cm · 300 DPI · 100% local</span>
+        </div>
+      </div>
+
+      <nav class="stepper" aria-label="Flujo de trabajo">
+        <button type="button" class="step-btn active" data-step="capture" id="navCapture">
+          <span class="step-num">1</span> Captura
+        </button>
+        <button type="button" class="step-btn" data-step="edit" id="navEdit" disabled>
+          <span class="step-num">2</span> Encuadre y ajuste
+        </button>
+        <button type="button" class="step-btn" data-step="export" id="navExport" disabled>
+          <span class="step-num">3</span> Planilla 4×6"
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="status-pill" id="camResBadge" title="Resolución y motor de cámara activos">Sin cámara</span>
+        <button type="button" class="btn-ringlight" id="btnRingLight" aria-pressed="false" title="Ilumina la pantalla en blanco puro #FFFFFF (Atajo: L)">
+          <span class="ring-icon" aria-hidden="true"></span>
+          <span>Luz de relleno</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- PASO 1: CAPTURA -->
+    <main class="workspace" id="viewCapture">
+      <section class="stage-column">
+        <div class="ringlight-banner" id="ringlightBanner" hidden>
+          <span>Modo Luz de relleno (#FFFFFF) — sube el brillo de tu Vivobook al máximo para iluminar tu rostro.</span>
+          <div class="ringlight-banner-actions">
+            <button type="button" class="btn-light-mini" id="btnFullscreen">Pantalla completa</button>
+            <button type="button" class="btn-light-mini" id="btnExitRingLight">Salir</button>
+          </div>
+        </div>
+
+        <div class="viewfinder-wrap" id="viewfinderWrap">
+          <div class="viewfinder-stage mirrored" id="viewfinderStage">
+            <video id="webcamVideo" autoplay playsinline muted></video>
+            <img id="dshowStreamImg" alt="Vista en vivo DirectShow" hidden>
+
+            <div class="guide-layer" id="liveGuideLayer">
+              <div class="guide-frame-5x6" id="liveGuideFrame">
+                <svg class="guide-svg" viewBox="0 0 250 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                  <path class="guide-corner" d="M 1 20 L 1 1 L 20 1 M 230 1 L 249 1 L 249 20 M 1 280 L 1 299 L 20 299 M 230 299 L 249 299 L 249 280" />
+                  <line class="guide-aux" x1="82" y1="32" x2="168" y2="32" stroke-dasharray="4 4" />
+                  <line class="guide-eye-line" x1="12" y1="128" x2="238" y2="128" stroke-dasharray="6 4" />
+                  <line class="guide-aux" x1="125" y1="18" x2="125" y2="282" stroke-dasharray="3 6" />
+                  <ellipse class="guide-silhouette" cx="125" cy="126" rx="54" ry="74" />
+                  <path class="guide-silhouette" d="M 96 192 C 95 210, 88 220, 62 230 C 32 241, 14 260, 8 299 M 154 192 C 155 210, 162 220, 188 230 C 218 241, 236 260, 242 299" />
+                </svg>
+                <span class="guide-eye-tag">Línea de ojos</span>
+                <span class="guide-ratio-tag">5:6 · 2.5 × 3.0 cm</span>
+              </div>
+            </div>
+
+            <div class="countdown-overlay" id="countdownOverlay" hidden>
+              <div class="countdown-number" id="countdownNumber">3</div>
+              <div class="countdown-sub" id="countdownSub">Aléjate un poco de la cámara y mira a la lente</div>
+            </div>
+
+            <div class="dark-warning" id="darkWarning" hidden role="alert">
+              <div class="dark-warning-title">Imagen completamente oscura detectada</div>
+              <p id="darkWarningText">
+                Verifica el obturador físico de privacidad sobre la cámara de tu ASUS Vivobook, la tecla F10 (o Fn+F10) y los permisos en Configuración de Windows → Privacidad y seguridad → Cámara.
+              </p>
+              <div class="dark-warning-actions">
+                <button type="button" class="btn-secondary btn-sm" id="btnSwitchToDshowWarn">Probar DirectShow (OpenCV)</button>
+                <button type="button" class="btn-secondary btn-sm" id="btnUploadFromWarn">Subir foto local</button>
+              </div>
+            </div>
+
+            <div class="camera-placeholder" id="cameraPlaceholder">
+              <p class="placeholder-title" id="placeholderTitle">Iniciando cámara de la Vivobook…</p>
+              <p class="placeholder-desc" id="placeholderDesc">Solicitando 1920 × 1080 con respaldo automático a 1280 × 720.</p>
+              <div class="placeholder-actions">
+                <button type="button" class="btn-secondary" id="btnRetryCamera">Reintentar cámara</button>
+                <button type="button" class="btn-secondary" id="btnTryDshow">Usar DirectShow (OpenCV)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="shutter-bar">
+            <button type="button" class="btn-shutter" id="btnShutter" disabled>
+              <span class="shutter-dot" aria-hidden="true"></span>
+              <span id="shutterLabel">Tomar foto (3 s · ráfaga 5)</span>
+            </button>
+            <button type="button" class="btn-secondary" id="btnUploadQuick">Subir foto local</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="control-rail">
+        <div class="rail-section">
+          <h2>Captura ASUS Vivobook</h2>
+
+          <div class="control-group">
+            <label>Motor de cámara</label>
+            <div class="segmented" role="group" aria-label="Motor de cámara">
+              <button type="button" class="seg-btn active" data-engine="browser" id="engBrowser">Navegador</button>
+              <button type="button" class="seg-btn" data-engine="dshow" id="engDshow">DirectShow (CV)</button>
+            </div>
+            <p class="field-hint">Si Media Foundation bloquea la webcam en Windows, cambia a DirectShow (cv2.CAP_DSHOW).</p>
+          </div>
+
+          <div class="control-group">
+            <label>Temporizador</label>
+            <div class="segmented" role="group" aria-label="Temporizador">
+              <button type="button" class="seg-btn" data-timer="0">0 s</button>
+              <button type="button" class="seg-btn active" data-timer="3">3 s</button>
+              <button type="button" class="seg-btn" data-timer="5">5 s</button>
+            </div>
+            <p class="field-hint">3 s te da tiempo de alejarte 50–70 cm para evitar distorsión gran angular.</p>
+          </div>
+
+          <div class="control-group">
+            <label>Ráfaga de 5 cuadros</label>
+            <div class="segmented" role="group" aria-label="Modo de ráfaga">
+              <button type="button" class="seg-btn active" data-burst="sharpest">Más nítido</button>
+              <button type="button" class="seg-btn" data-burst="denoise">Anti-ruido</button>
+            </div>
+            <p class="field-hint">Elige el cuadro más nítido (varianza de Laplaciano) o fusiona los 3 mejores de noche.</p>
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <span>
+                <strong>Guardar sin efecto espejo</strong>
+                <small>Orientación horizontal real en la foto final</small>
+              </span>
+              <input type="checkbox" id="chkSaveUnmirrored" checked>
+            </label>
+
+            <label class="toggle-row">
+              <span>
+                <strong>Vista previa tipo espejo</strong>
+                <small>Facilita centrarte frente a la pantalla</small>
+              </span>
+              <input type="checkbox" id="chkPreviewMirror" checked>
+            </label>
+
+            <label class="toggle-row">
+              <span>
+                <strong>Guía 5:6 y línea de ojos</strong>
+                <small>Silueta de cabeza y hombros en vivo</small>
+              </span>
+              <input type="checkbox" id="chkShowLiveGuide" checked>
+            </label>
+          </div>
+        </div>
+
+        <div class="rail-section">
+          <h2>O subir foto existente</h2>
+          <div class="dropzone" id="uploadDropzone" tabindex="0" role="button" aria-label="Subir foto local JPG o PNG">
+            <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp,.bmp,image/jpeg,image/png,image/webp" hidden>
+            <strong>Arrastra una foto JPG o PNG</strong>
+            <span>o haz clic para elegir desde tu equipo</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- PASO 2: ENCUADRE Y AJUSTE -->
+    <main class="workspace" id="viewEdit" hidden>
+      <section class="stage-column">
+        <div class="editor-stage-wrap">
+          <div class="editor-meta-bar">
+            <span class="meta-chip" id="burstTelemetry">Foto lista</span>
+            <div class="editor-stage-tools">
+              <label class="inline-check">
+                <input type="checkbox" id="chkEditGuide" checked>
+                <span>Guía de ojos</span>
+              </label>
+              <button type="button" class="btn-ghost-sm" id="btnCompareOriginal" title="Mantén presionado para ver sin ajustes ni fondo blanco">
+                Mantener: ver original
+              </button>
+            </div>
+          </div>
+
+          <div class="crop-viewport" id="cropViewport" aria-label="Área interactiva de recorte 5:6. Arrastra para mover y usa la rueda para zoom.">
+            <canvas id="cropCanvas" width="590" height="708"></canvas>
+            <img id="processedPreviewImg" alt="Vista previa procesada 5:6" draggable="false">
+
+            <svg class="edit-guide-svg" id="editGuideSvg" viewBox="0 0 250 300" preserveAspectRatio="none" aria-hidden="true">
+              <line class="guide-aux" x1="75" y1="30" x2="175" y2="30" stroke-dasharray="4 4" />
+              <line class="guide-eye-line" x1="8" y1="128" x2="242" y2="128" stroke-dasharray="5 4" />
+              <line class="guide-aux" x1="125" y1="10" x2="125" y2="290" stroke-dasharray="3 6" />
+              <ellipse class="guide-silhouette" cx="125" cy="126" rx="54" ry="74" />
+            </svg>
+
+            <div class="processing-badge" id="processingBadge" hidden>Procesando…</div>
+          </div>
+
+          <p class="crop-hint">Arrastra la foto para centrar el rostro · Rueda del mouse para acercar o alejar · Relación fija 5:6 (2.5 × 3.0 cm)</p>
+        </div>
+      </section>
+
+      <aside class="control-rail">
+        <div class="rail-section">
+          <div class="section-head">
+            <h2>Encuadre 5:6</h2>
+            <button type="button" class="btn-link" id="btnResetCrop">Centrar</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sldZoom">Zoom</label>
+              <span class="mono-val" id="valZoom">1.00×</span>
+            </div>
+            <input type="range" id="sldZoom" min="1.0" max="4.0" step="0.02" value="1.0">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sldRotate">Nivelar inclinación</label>
+              <span class="mono-val" id="valRotate">0.0°</span>
+            </div>
+            <input type="range" id="sldRotate" min="-10" max="10" step="0.2" value="0">
+          </div>
+
+          <div class="inline-actions">
+            <button type="button" class="btn-secondary btn-sm" id="btnFlipEdit">Voltear horizontal</button>
+            <button type="button" class="btn-secondary btn-sm" id="btnRetake">Tomar otra foto</button>
+          </div>
+        </div>
+
+        <div class="rail-section">
+          <div class="section-head">
+            <h2>Color, luz y nitidez</h2>
+            <button type="button" class="btn-link" id="btnResetAdjust">Restablecer</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sldTemp">Balance de blancos (amarillo)</label>
+              <span class="mono-val" id="valTemp">0</span>
+            </div>
+            <input type="range" id="sldTemp" min="-100" max="100" step="1" value="0">
+            <div class="slider-foot">
+              <span>Más frío (quita amarillo)</span>
+              <button type="button" class="btn-chip" id="btnAutoWB">Auto neutralizar</button>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sldBrightness">Brillo</label>
+              <span class="mono-val" id="valBrightness">0</span>
+            </div>
+            <input type="range" id="sldBrightness" min="-50" max="50" step="1" value="0">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sldContrast">Contraste</label>
+              <span class="mono-val" id="valContrast">0</span>
+            </div>
+            <input type="range" id="sldContrast" min="-50" max="50" step="1" value="0">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sldSharpness">Nitidez suave (piel segura)</label>
+              <span class="mono-val" id="valSharpness">15</span>
+            </div>
+            <input type="range" id="sldSharpness" min="0" max="100" step="1" value="15">
+          </div>
+        </div>
+
+        <div class="rail-section">
+          <h2>Fondo blanco uniforme</h2>
+          <label class="toggle-row toggle-highlight">
+            <span>
+              <strong>Fondo blanco puro (#FFFFFF)</strong>
+              <small>Segmentación local con suavizado fino de cabello. Apagado conserva tu pared real.</small>
+            </span>
+            <input type="checkbox" id="chkWhiteBg">
+          </label>
+
+          <div class="slider-row" id="edgeSoftnessWrap" hidden>
+            <div class="slider-head">
+              <label for="sldEdgeSoftness">Suavizado de borde de cabello</label>
+              <span class="mono-val" id="valEdgeSoftness">50%</span>
+            </div>
+            <input type="range" id="sldEdgeSoftness" min="0" max="100" step="2" value="50">
+          </div>
+        </div>
+
+        <div class="rail-footer">
+          <button type="button" class="btn-primary btn-block" id="btnGoToExport">
+            Generar planilla 4×6" (300 DPI)
+          </button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- PASO 3: PLANILLA 4x6" -->
+    <main class="workspace" id="viewExport" hidden>
+      <section class="stage-column">
+        <div class="sheet-stage-wrap">
+          <div class="editor-meta-bar">
+            <span class="meta-chip meta-ok">Planilla exacta 1800 × 1200 px · 300 DPI · 8 fotos infantiles</span>
+            <button type="button" class="btn-ghost-sm" id="btnBackToEdit">Volver a ajustar</button>
+          </div>
+
+          <div class="paper-frame">
+            <img id="sheetPreviewImg" alt="Vista previa de planilla 4x6 pulgadas Farmacias Guadalajara">
+          </div>
+
+          <p class="crop-hint">
+            Cuadrícula centrada 2 × 4 · Separación 3 mm (35 px) · Márgenes exteriores &gt;19 mm contra recorte Kodak · Barra inferior exacta de 5.0 cm (591 px)
+          </p>
+        </div>
+      </section>
+
+      <aside class="control-rail">
+        <div class="rail-section">
+          <h2>Exportar archivos (JPG 96%)</h2>
+          <p class="field-hint">Ambos archivos incluyen metadatos 300 × 300 DPI y se guardan también en la carpeta <code>exports/</code>.</p>
+
+          <div class="export-actions">
+            <button type="button" class="btn-primary btn-block" id="btnDownloadSheet">
+              Descargar planilla 4×6" (8 fotos)
+            </button>
+            <button type="button" class="btn-secondary btn-block" id="btnDownloadIndividual">
+              Descargar foto individual (2.5 × 3.0 cm)
+            </button>
+            <button type="button" class="btn-ghost btn-block" id="btnOpenExportsDir">
+              Abrir carpeta exports/ en Windows
+            </button>
+          </div>
+
+          <div class="export-status" id="exportStatus" hidden></div>
+        </div>
+
+        <div class="rail-section">
+          <h2>Especificaciones verificadas</h2>
+          <dl class="spec-list" id="specList">
+            <div><dt>Foto individual</dt><dd class="mono-val">295 × 354 px (2.5 × 3.0 cm)</dd></div>
+            <div><dt>Planilla 4×6"</dt><dd class="mono-val">1800 × 1200 px (6 × 4")</dd></div>
+            <div><dt>Resolución</dt><dd class="mono-val">300 × 300 DPI · JPG 96% (4:4:4)</dd></div>
+            <div><dt>Separación</dt><dd class="mono-val">35 px (~3.0 mm) · Marcas #CCCCCC</dd></div>
+            <div><dt>Márgenes seguros</dt><dd class="mono-val">21.8 mm lat · 19.3 mm vert</dd></div>
+            <div><dt>Escala de control</dt><dd class="mono-val">591 px = 5.0 cm exactos</dd></div>
+          </dl>
+        </div>
+
+        <div class="rail-section">
+          <h2>Para Farmacias Guadalajara</h2>
+          <ol class="kiosk-steps">
+            <li>Copia <code>planilla_4x6_farmacias_guadalajara.jpg</code> a una memoria USB o envíala a tu celular.</li>
+            <li>En el kiosco Kodak elige impresión <strong>4×6 pulgadas (10×15 cm)</strong> en modo <em>Sin recorte / Tamaño real</em>.</li>
+            <li>Al recibir la impresión, mide con regla la barra inferior <strong>"Verificar escala: 5 cm"</strong>: si mide 5.0 cm exactos, cada foto mide exactamente 2.5 × 3.0 cm.</li>
+          </ol>
+        </div>
+      </aside>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
